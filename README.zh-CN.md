@@ -1195,11 +1195,11 @@ M15 上线后第一次观察到**跨范围命中被正确标注**。
 注入块里出现（当前会话工作目录为 `deepseek-harness`）：
 
 ```
-- [事件] User meminta ganti branch lokal ke main dan pull update terbaru main.
-        （重要度 7/10）（来自工作范围 /Applications/MAMP/htdocs/catra-mono，与当前会话不同）
+- [事件] 示例：将本地分支切换回 main 并拉取最新更新。
+        （重要度 7/10）（来自工作范围 /path/to/other-project，与当前会话不同）
 ```
 
-核对数据库：该记忆的 `scope` 确实是 `/Applications/MAMP/htdocs/catra-mono`。
+核对数据库：该记忆的 `scope` 确实是 `/path/to/other-project`。
 同范围与无范围的命中仍然不带标注，所以这不是"每行都加标注"的噪音。
 
 ### 生产验证状态
@@ -1345,10 +1345,27 @@ dsh-self-improved:
 
 ## 文档
 
-- `README.md` —— 功能、用法与许可（本文件，随仓库维护）
-- `docs/` 目录（安装/验证清单、测试指南、设计文档、DSH 源码调研）**仅本地保留**，`.gitignore` 已排除，不进版本库
+- [README.md](./README.md) —— 英文版说明文档
+- [README.zh-CN.md](./README.zh-CN.md) —— 中文版功能、用法与许可（本文件）
+- `docs/` —— 补充设计文档
 
 单元测试：`node test/check.mjs`（捕获 + client 作用域）、`node test/outcome.mjs`（L3 结果验证：证据归属、幂等、隔离、成功过滤、召回重排）。
+
+## 安装与运行时兼容说明
+
+### 从 GitHub 安装到 DSH Profile
+
+```bash
+dsh plugin --profile <your-profile> add github:insiderinside/dsh-self-improved
+```
+
+确保 profile `package.json` 的 `dsh.profile.bundles` 中包含 `"dsh-self-improved"`。
+
+### 运行时兼容（DSH 0.1.0 – 0.2.x）
+
+- `lib/capture.js` 优先通过 `session.snapshotEvents()` 读取事件（DSH 0.1.5+），并在旧版本（0.1.0）回退到 `session.events`。
+- `client.js` 对 `scope.load()` 做了安全守卫，兼容 0.1.5+ 自动刷新且不暴露 `scope.load()` 的设置作用域。
+- 验证命令：`npm run check`（覆盖两套事件 API、会话游标及 `scope.load()` 守卫）。
 
 ## License
 
@@ -1361,30 +1378,3 @@ MIT 许可的核心内容：
 - **免责**：软件按"现状"提供，不附带任何明示或暗示的担保（包括但不限于适销性、特定用途适用性及不侵权）；在任何情况下，作者或版权持有人均不对因使用软件产生的任何索赔、损害或其他责任负责。
 
 Copyright (c) 2026 mashao。`package.json` 中 `license` 字段为 `MIT`。
-
----
-
-## Local fork notes (0.1.1-dsh.1)
-
-Runtime compatibility notes across DSH host versions (0.1.0 vs 0.1.5+):
-
-- `lib/capture.js` reads events through `session.snapshotEvents()` when the runtime
-  provides it (0.1.5, the DSH Desktop app) and falls back to the `session.events`
-  getter that only 0.1.0 exposes. Upstream called `session.events` directly, which
-  0.1.5 removed, so `session/flush` threw `session.events is not iterable`.
-- `client.js` guards `scope.load()`: the 0.1.0 bound settings scope exposes
-  `load()` to refetch a namespace, while 0.1.5 auto-refreshes from its describe
-  mirror and has no such method. Upstream called it unguarded, so the Desktop
-  app logged `TypeError: scope.load is not a function` and `slot entry crashed
-  in 'settings.section'`, leaving the Evolving Memory section blank.
-- `node_modules/@deepseek-ai/*` are symlinks to the Desktop app runtime, so the
-  plugin's bare imports (`dsh-settings`, `dsh-tools`, `dsh-llm`, `dsh-home-paths`,
-  `schemastery`, `dsh-session-query`) resolve to the same module instances the host
-  loads. Re-create them after `pnpm install` here:
-
-  ```sh
-  A="/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai"
-  cd node_modules/@deepseek-ai && for p in *; do [ -d "$A/$p" ] && { rm -rf "$p"; ln -sfn "$A/$p" "$p"; }; done
-  ```
-
-Check: `node test/check.mjs` (covers both event APIs, the per-session seq cursor, and that `client.js` keeps `scope.load()` guarded).
