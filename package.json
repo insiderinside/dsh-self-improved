@@ -1,0 +1,77 @@
+{
+  "name": "dsh-self-improved",
+  "version": "0.1.5-dsh.1",
+  "description": "DeepSeek Harness 长期记忆与自进化插件：L0 对话捕获 → L1 记忆提取 → L2 场景归纳 → L3 用户画像，L3 结果验证驱动经验获取，自动召回注入 + 技能合成，纯本地。",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "slots",
+        "locale"
+      ]
+    }
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README.md",
+    "test"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@node-rs/jieba": "^2.0.1",
+    "sqlite-vec": "0.1.7-alpha.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-agent": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-home-paths": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-llm": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-schedule": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-session": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-settings": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-skill": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-storage-domain": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-system-prompt": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/dsh-tools": "^0.1.0-rc.6 || ^0.2.0-rc.1 || >=0.2.0",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "check": "node test/check.mjs && node test/outcome.mjs && node test/prompt.mjs && node test/failure.mjs && node test/scope.mjs && node test/provenance.mjs && node test/dedup.mjs && node test/existing.mjs && node test/arbitrate.mjs && node test/status.mjs && node test/compact-schedule.mjs && node test/regression/ui-config-recursion.mjs",
+    "novelty": "node scripts/novelty.mjs",
+    "regression": "node scripts/regression.mjs",
+    "revision": "node test/revision/scope-origin.mjs && node test/revision/backlog-merge.mjs && node test/revision/arbiter-accounting.mjs && node test/revision/ledger.mjs && node test/revision/inheritance.mjs && node test/revision/relay.mjs && node test/revision/skill-collision.mjs && node test/revision/curriculum.mjs && node test/revision/harness2-claims.mjs && node test/revision/library.mjs && node test/revision/library-inject.mjs",
+    "backlog": "node scripts/backlog.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "memory",
+    "plugin",
+    "self-improvement",
+    "long-term-memory"
+  ],
+  "engines": {
+    "node": ">=22.16.0"
+  }
+}

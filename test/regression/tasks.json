@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "frozenAt": "2026-09-19",
+  "purpose": "选择性保留（论文 §3.5.3）：在改动 Agent System Revision / harness 之前，必须先证明既有能力没有退步。每个任务对应一项已解决的问题；删改本文件等同于放弃这道门。",
+  "rules": [
+    "任务集必须先冻结，再用于判断某个改动是否退步。事后按结果改任务集，等于没有任务集。",
+    "任务只增不减。确实失效的条目改为 status=retired 并写明原因，不删除。",
+    "任何 LLM 参与的行为不能写进这里当作确定性判据——那类只能靠生产观测（npm run novelty、/memory status）。"
+  ],
+  "tasks": [
+    {
+      "id": "R01",
+      "capability": "capture",
+      "guards": "session/flush 写入切片；水位以 -1 表示未处理，避免与'已处理到 seq 0'相撞而漏掉首批的 seq 0",
+      "check": "node test/check.mjs"
+    },
+    {
+      "id": "R02",
+      "capability": "L3 outcome",
+      "guards": "turn 结果作为来源记忆的证据：成功/失败单调更新，重复应用不重复计数（幂等）",
+      "check": "node test/outcome.mjs"
+    },
+    {
+      "id": "R03",
+      "capability": "extract prompt",
+      "guards": "工具名、参数、错误输出确实进入提取批次；批次字符上限仍然生效",
+      "check": "node test/prompt.mjs"
+    },
+    {
+      "id": "R04",
+      "capability": "L4 failure attribution",
+      "guards": "重复的（工具, 错误）才沉淀为 instruction 教训；单次失败不得升级为模式",
+      "check": "node test/failure.mjs"
+    },
+    {
+      "id": "R05",
+      "capability": "L4 scope guard",
+      "guards": "跨范围检索降权而非删除；无 scope 的调用者排序不变（论文 §3.5.4 'applies a sound lesson outside its valid scope'）",
+      "check": "node test/scope.mjs"
+    },
+    {
+      "id": "R06",
+      "capability": "L4 provenance",
+      "guards": "evidenceFrom/evidenceTo 能回放原始批次；旧行缺列时默认为 0（论文 §3.5.4 要求每条变更可连回证据）",
+      "check": "node test/provenance.mjs"
+    },
+    {
+      "id": "R07",
+      "capability": "duplicate collapsing (read)",
+      "guards": "检索结果先去重再截断，空出的名额从候选池回填——先截断再去重会白白少给结果",
+      "check": "node test/dedup.mjs"
+    },
+    {
+      "id": "R08",
+      "capability": "existing-memory context (write)",
+      "guards": "提取提示中带出同范围既有记忆；无 scope 的旧记忆视为通用；开关可关闭；条数受 existingContextLimit 限制",
+      "check": "node test/existing.mjs"
+    },
+    {
+      "id": "R09",
+      "capability": "gray-zone arbitration",
+      "guards": "0.45–0.6 区间的草稿经 LLM 仲裁 skip/keep/merge；merge 记 supersedes 并标记旧行为 corrected；四种失败路径一律降级为 keep（不得丢记忆）",
+      "check": "node test/arbitrate.mjs"
+    },
+    {
+      "id": "R10",
+      "capability": "command surface",
+      "guards": "/memory status 暴露最近一次提取的写入/跳过/仲裁/合并计数；缺字段的旧记录按 0 显示而不抛错",
+      "check": "node test/status.mjs"
+    },
+    {
+      "id": "R11",
+      "capability": "secret exclusion",
+      "guards": "任何凭据形态的草稿都不得落库（含 'password: <值>' 这类曾在正则末尾 \\b 上漏网的写法）；同时不得因噎废食，讨论'不要写密钥'的正当记忆仍应保留",
+      "check": "node test/regression/secrets.mjs"
+    },
+    {
+      "id": "R12",
+      "capability": "migration safety",
+      "guards": "打开旧库只做加列迁移：旧行内容逐字不变、不丢失、legacy 行 scope 为空且 evidence 为 0、旧水位不被重写、重复打开幂等",
+      "check": "node test/regression/migration.mjs"
+    },
+    {
+      "id": "R13",
+      "capability": "retention gate",
+      "guards": "改写过的重复仍被拦下（M10 的 OR 语义回归会在此暴露为静默写入）；无关记忆不得被误折叠；跨 scope 的相同措辞不得被吞掉",
+      "check": "node test/regression/retention.mjs"
+    }
+  ]
+}

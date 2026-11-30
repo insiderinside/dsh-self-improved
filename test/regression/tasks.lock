@@ -1,0 +1,18 @@
+{
+  "manifest": "f1d2fe0a31b13b2ac8a386076ee9be490f1595959800281d3ba24bc917a78605",
+  "files": {
+    "test/check.mjs": "58eddb7bfb4df87c884f62367e5fb40f20a85290fdd9fb1ed9080220a5381673",
+    "test/outcome.mjs": "a8d6acb321f796afe5a35770169ad2e4d5b5dfd5bd70dc617b2bfcc5674f4231",
+    "test/prompt.mjs": "6a109936c27faa17174b00afeaa22345c3730b8c1c380513a9de0109ad540af8",
+    "test/failure.mjs": "85fc8ee6405df70f151a15f038546fede6f680ad808e61028a7b47d2f6d1fa9a",
+    "test/scope.mjs": "d3c4d46aa1f3b48b2f8d364a3364737b4d2b63abbd80fa5e6bf1db258bbde79d",
+    "test/provenance.mjs": "0f416e1d44fb26a68585faa4db7cd3ab39e770dd9a9c75ff9dbd5d039a20f5e1",
+    "test/dedup.mjs": "b9f3e9c989ebb3bbe5c3d0c56632c47ea945cb22ccfa54de52220dc2fc82abfa",
+    "test/existing.mjs": "eecdb81ba33a874eed60ac714d9db0cfb2286d51ff473022cae99406700959ac",
+    "test/arbitrate.mjs": "9d8a8b8a1a06cd7ed81493b35926e4d1dd32718ac9ee3fbc39f7869f4494b785",
+    "test/status.mjs": "4a40b122b81485f755cf7745ddaa079e066b3e0cde979d78b4d9ed76c5fb54ee",
+    "test/regression/secrets.mjs": "b0bd94151e9122986267e89a3d1005eb87db267d0e221543ab1a7c97de2120c1",
+    "test/regression/migration.mjs": "468616efc40ada49d3b1bfb42ab30a4b3191cca3ea7e25606130d6c516318c9a",
+    "test/regression/retention.mjs": "a39731d875660677fb7720e300879d965617977feeb0943d24783b77ccf0780f"
+  }
+}

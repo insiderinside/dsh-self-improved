@@ -1,0 +1,24 @@
+/** M20 自我课程：从"有证据但没生效"的经验长出带可执行检查的练习。 */
+export declare const TASK_STATUSES: string[];
+export declare const MIN_ROLLOUTS_FOR_SCORE: number;
+export declare const RETIRE_AFTER_FAILURES: number;
+export declare const CURRICULUM_DEDUPE_THRESHOLD: number;
+export declare const PRODUCTION_SIGNAL_RE: RegExp;
+export declare function verificationCommands(text: unknown): string[];
+export declare function hasExecutableVerification(text: unknown): boolean;
+export declare function productionSignals(task: { title?: string; goal?: string } | null | undefined): string[];
+export declare function requiresApproval(task: { title?: string; goal?: string } | null | undefined): boolean;
+export declare function validateScaffold(scaffold: unknown): { ok: boolean; reasons: string[] };
+export declare function wilsonLower(successes: number, trials: number, z?: number): number;
+export declare function taskScore(rollouts: Array<{ success: boolean; kind?: string }> | null | undefined, difficulty: number): number;
+export declare function shouldRetire(rollouts: Array<{ success: boolean; kind?: string }> | null | undefined): boolean;
+export declare function buildProposal(memory: Record<string, unknown>): Record<string, unknown>;
+export declare function taskSimilarity(a: Record<string, unknown>, b: Record<string, unknown>): number;
+export declare function dedupeProposals(drafts: Array<Record<string, unknown>>, existing?: Array<Record<string, unknown>>, threshold?: number): { kept: Array<Record<string, unknown>>; dropped: Array<Record<string, unknown>> };
+export declare function failuresOf(memory: Record<string, unknown> | null | undefined): number;
+export declare function proposeFromStruggling(store: unknown, options?: { limit?: number; minTrials?: number; minFailures?: number; maxOpenTasks?: number }): { created: Array<Record<string, unknown>>; dropped: Array<Record<string, unknown>>; candidates: number; skipped?: string };
+export declare function runExercise(store: any, task: any, scaffold: any, shell: any, options?: { explicit?: boolean; timeoutMs?: number }): Promise<{ ok: boolean; reason: string; rollout?: any; commands?: string[] }>;
+export declare function distillExercise(store: any, task: any, rollout: any, scaffold: any): { memoryId?: string; revisionId?: string; reason?: string };
+export declare function archiveTasks(store: any, taskIds?: string[] | null): number;
+export declare function runNextReady(store: any, shell: any, options?: { timeoutMs?: number }): Promise<Record<string, unknown>>;
+export declare function newTaskId(): string;
