@@ -1,12 +1,12 @@
 import fs from 'node:fs'
 
 const ACCOUNT = '/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/dsh-client-ui-settings-account/lib/client.js'
-const THEME  = '/Users/promac/.dsh/profiles/webplugins/node_modules/@eternalnight/dsh-theme/lib/client.js'
-const DSI_SRC = '/Users/promac/dsh-plugins/dsh-self-improved/client.js'
-const DSI_WEB = '/Users/promac/.dsh/profiles/web/node_modules/dsh-self-improved/client.js'
-const DSI_WP  = '/Users/promac/.dsh/profiles/webplugins/node_modules/dsh-self-improved/client.js'
-const DSI_LIB = '/Users/promac/dsh-plugins/dsh-self-improved/lib/index.js'
-const DSI_LIB_WEB = '/Users/promac/.dsh/profiles/web/node_modules/dsh-self-improved/lib/index.js'
+const THEME  = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/webplugins/node_modules/@eternalnight/dsh-theme/lib/client.js`
+const DSI_SRC = new URL('../../client.js', import.meta.url).pathname
+const DSI_WEB = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/web/node_modules/dsh-self-improved/client.js`
+const DSI_WP  = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/webplugins/node_modules/dsh-self-improved/client.js`
+const DSI_LIB = new URL('../../lib/index.js', import.meta.url).pathname
+const DSI_LIB_WEB = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/web/node_modules/dsh-self-improved/lib/index.js`
 
 const results = []
 const check = (name, pass) => { results.push([name, !!pass]) }

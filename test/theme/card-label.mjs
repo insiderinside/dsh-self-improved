@@ -11,7 +11,7 @@
  */
 import { readFileSync } from 'node:fs'
 
-const THEME = '/Users/promac/.dsh/profiles/webplugins/node_modules/@eternalnight/dsh-theme/lib/client.js'
+const THEME = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/webplugins/node_modules/@eternalnight/dsh-theme/lib/client.js`
 const source = readFileSync(THEME, 'utf8')
 
 const start = source.indexOf('function W(a){')

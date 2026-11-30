@@ -16,7 +16,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { JSDOM } from '/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/api.js'
+const { JSDOM } = await import(`${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/api.js`)
 
 // ── DOM first, react-dom second ────────────────────────────────────────────
 // react-dom runs its event-strategy feature detection at module load; requiring
@@ -38,14 +38,14 @@ global.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 0)
 global.cancelAnimationFrame = (id) => clearTimeout(id)
 global.IS_REACT_ACT_ENVIRONMENT = true
 
-const requireReact = createRequire('/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/react@18.3.1/node_modules/react/')
+const requireReact = createRequire(`${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/react@18.3.1/node_modules/react/`)
 const React = requireReact('react')
 const requireReactDom = createRequire(
-  '/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/',
+  `${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/`,
 )
 const ReactDOM = requireReactDom('react-dom')
 
-const THEME = process.env.DTH_THEME || '/Users/promac/.dsh/profiles/webplugins/node_modules/@eternalnight/dsh-theme/lib/client.js'
+const THEME = process.env.DTH_THEME || `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/webplugins/node_modules/@eternalnight/dsh-theme/lib/client.js`
 const SOURCE = readFileSync(THEME, 'utf8')
 
 const results = []

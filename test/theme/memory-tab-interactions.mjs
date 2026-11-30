@@ -12,7 +12,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { JSDOM } from '/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/api.js'
+const { JSDOM } = await import(`${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/api.js`)
 
 // ── DOM first, react-dom second ────────────────────────────────────────────
 // react-dom runs its event-strategy feature detection at module load. Required
@@ -33,12 +33,12 @@ global.localStorage = window.localStorage
 global.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 0)
 global.IS_REACT_ACT_ENVIRONMENT = true
 
-const requireReact = createRequire('/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/react@18.3.1/node_modules/react/')
+const requireReact = createRequire(`${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/react@18.3.1/node_modules/react/`)
 const React = requireReact('react')
-const requireReactDom = createRequire('/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/')
+const requireReactDom = createRequire(`${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/react-dom@18.3.1_react@18.3.1/node_modules/react-dom/`)
 const ReactDOMClient = requireReactDom('react-dom/client')
 
-const CLIENT = process.env.DSI_CLIENT || '/Users/promac/dsh-plugins/dsh-self-improved/client.js'
+const CLIENT = process.env.DSI_CLIENT || new URL('../../client.js', import.meta.url).pathname
 
 const results = []
 const check = (name, pass, detail = '') => results.push([name, !!pass, detail])

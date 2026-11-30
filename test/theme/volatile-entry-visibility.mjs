@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 
 const APP = "/Applications/DSH Desktop.app/Contents/Resources/app";
 const SETTINGS_BUNDLE = join(APP, "node_modules/@deepseek-ai/dsh-settings/lib/index.js");
-const CLIENT = "/Users/promac/dsh-plugins/dsh-self-improved/lib/index.js";
+const CLIENT = new URL('../../lib/index.js', import.meta.url).pathname;
 
 if (!existsSync(SETTINGS_BUNDLE)) {
   console.log("SKIP: bundel Desktop 0.1.7 tidak ada di mesin ini");

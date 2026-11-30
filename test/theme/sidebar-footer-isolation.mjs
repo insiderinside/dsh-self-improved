@@ -9,11 +9,11 @@
  * Usage: node test/theme/sidebar-footer-isolation.mjs
  */
 import { readFileSync } from 'node:fs'
-import { JSDOM } from '/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/api.js'
+const { JSDOM } = await import(`${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/jsdom@29.1.1/node_modules/jsdom/lib/api.js`)
 
-const CLIENT = '/Users/promac/dsh-plugins/dsh-self-improved/client.js'
-const WEB_COPY = '/Users/promac/.dsh/profiles/web/node_modules/dsh-self-improved/client.js'
-const WEBPLUGINS_COPY = '/Users/promac/.dsh/profiles/webplugins/node_modules/dsh-self-improved/client.js'
+const CLIENT = new URL('../../client.js', import.meta.url).pathname
+const WEB_COPY = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/web/node_modules/dsh-self-improved/client.js`
+const WEBPLUGINS_COPY = `${process.env.DSH_HOME || `${process.env.HOME}/.dsh`}/profiles/webplugins/node_modules/dsh-self-improved/client.js`
 
 const results = []
 const check = (name, pass, detail = '') => results.push([name, !!pass, detail])

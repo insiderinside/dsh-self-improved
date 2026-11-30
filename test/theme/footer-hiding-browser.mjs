@@ -17,10 +17,10 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const { chromium } = createRequire(
-  '/Users/promac/Projects/deepseek-harness/node_modules/.pnpm/playwright@1.61.1/node_modules/playwright/',
+  `${process.env.DSH_REPO || `${process.env.HOME}/Projects/deepseek-harness`}/node_modules/.pnpm/playwright@1.61.1/node_modules/playwright/`,
 )('playwright')
 
-const CLIENT = '/Users/promac/dsh-plugins/dsh-self-improved/client.js'
+const CLIENT = new URL('../../client.js', import.meta.url).pathname
 const source = readFileSync(CLIENT, 'utf8')
 
 const results = []
