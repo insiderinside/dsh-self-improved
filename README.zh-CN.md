@@ -1338,7 +1338,8 @@ dsh-self-improved:
 本项目在架构与设计上参考了以下开源项目，衷心感谢它们的作者与社区：
 
 - **[TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)**（腾讯云）—— 四层记忆金字塔（L0 对话捕获 → L1 记忆提取 → L2 场景归纳 → L3 用户画像）与记忆管理思想，是本插件记忆管线的直接启发来源；
-- **[self-improving-agent](https://github.com/pskoett/self-improving-agent)**（作者 **pskoett**）—— OpenClaw 生态中的自我进化技能：从经验中提炼教训、纠正与可复用流程；本插件的自进化模块（记忆巩固 / 遗忘 / 纠正 + 技能合成）以此为设计灵感。
+- **[self-improving-agent](https://github.com/pskoett/self-improving-agent)**（作者 **pskoett**）—— OpenClaw 生态中的自我进化技能：从经验中提炼教训、纠正与可复用流程；本插件的自进化模块（记忆巩固 / 遗忘 / 纠正 + 技能合成）以此为设计灵感；
+- **[harness2](https://github.com/google-research/harness2)**（**Google Research**）—— Agent 系统修订、结果词汇表（verdict vocabulary）、cue/lesson/confidence 归因与 confounded-first 评估思路。
 
 再次感谢以上项目与作者的开源贡献。
 

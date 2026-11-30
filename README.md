@@ -121,6 +121,7 @@ Inspired by open-source work from:
 
 - **[TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)** (MIT) — Four-layer memory pyramid (L0–L3) and memory lifecycle design.
 - **[self-improving-agent](https://github.com/pskoett/self-improving-agent)** by **pskoett** — Experience distillation, correction, and skill synthesis patterns.
+- **[harness2](https://github.com/google-research/harness2)** by **Google Research** — Agent system revision concepts, verdict vocabulary, cue/lesson/confidence attribution, and confounded-first evaluation.
 
 ## License
 
