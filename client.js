@@ -482,6 +482,11 @@ window.__ModuleLoader__.load({
       var [notice, setNotice] = react.useState(null);
       var [error, setError] = react.useState(null);
       var [showHelp, setShowHelp] = react.useState(false);
+      var uiConfigStr = (ready && snapshot.value && snapshot.value.ui && typeof snapshot.value.ui.config === "string")
+        ? snapshot.value.ui.config : null;
+      var syncedRef = react.useRef(false);
+      var lastUiConfigRef = react.useRef(null);
+      var pendingResyncRef = react.useRef(false);
 
       react.useEffect(function () {
         reloadScope(scope);
@@ -496,14 +501,26 @@ window.__ModuleLoader__.load({
         // 0.1.7：条目只对 Web 端暴露 volatile 字段，真实配置由宿主投影在 ui.config 里。
         // 镜像可能晚于挂载才就绪（挂载时 value 还在 loading），所以在这里按就绪态补一次索取；
         // 只有还是初始默认值时才问，避免和宿主来回刷。
-        if (v && v.ui && typeof v.ui.config === "string" && v.ui.config === "{}") {
+        if (uiConfigStr === "{}") {
           mutateScope(api, "dsh-self-improved", scope,
             [{ op: "set", path: ["ui", "want"], value: String(Date.now()) }]).catch(function () { /* noop */ });
           return;
         }
-        setDraft(Object.assign({}, valueToDraft(snapshot.value)));
+        var shouldSync = !syncedRef.current ||
+          pendingResyncRef.current ||
+          (uiConfigStr !== null && lastUiConfigRef.current === "{}") ||
+          (uiConfigStr !== null && uiConfigStr !== lastUiConfigRef.current);
+        if (!shouldSync) return;
+        var parsed = v;
+        if (uiConfigStr !== null) {
+          try { parsed = JSON.parse(uiConfigStr) || {}; } catch (e) { parsed = {}; }
+        }
+        syncedRef.current = true;
+        pendingResyncRef.current = false;
+        lastUiConfigRef.current = uiConfigStr;
+        setDraft(Object.assign({}, valueToDraft(parsed)));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [ready]);
+      }, [ready, uiConfigStr, snapshot.revision]);
 
       if (snapshot.status === "unavailable") {
         return h("p", { className: "__dsi_unavailable" }, t("unavailable"));
@@ -587,6 +604,7 @@ window.__ModuleLoader__.load({
           setBusy(false);
           setNotice(t("saved"));
           // 注意：不要用响应值重建 draft——响应可能是部分数据，缺字段会被渲染成 false（导致开关全关）
+          pendingResyncRef.current = true;
           reloadScope(scope);
         }).catch(function (e) {
           setBusy(false); setError(t("error") + ": " + String(e && e.message || e));
@@ -599,6 +617,8 @@ window.__ModuleLoader__.load({
           if (!response.result.ok) { handleMutateFailure(response); return; }
           setBusy(false);
           setNotice(t("saved"));
+          pendingResyncRef.current = true;
+          setDraft({});
           reloadScope(scope);
         }).catch(function (e) {
           setBusy(false); setError(t("error") + ": " + String(e && e.message || e));
@@ -731,6 +751,7 @@ window.__ModuleLoader__.load({
       // "Rendered more hooks than during the previous render."，被
       // SlotErrorBoundary 捕获后整块面板变空白。
       var [open, setOpen] = react.useState({ persona: false, memories: true, scenes: false, skills: false });
+      var refreshTimerRef = react.useRef(null);
 
       react.useEffect(function () {
         reloadScope(scope);
@@ -740,7 +761,15 @@ window.__ModuleLoader__.load({
         // 打开页面时触发一次服务端快照重建（noop 动作），保证一进来就是最新数据
         mutateScope(api, "dsh-self-improved-browser", scope,
           [{ op: "set", path: ["action"], value: JSON.stringify({ op: "noop" }) }]).catch(function () { /* noop */ });
-        return function () { alive = false; if (un) un(); if (scope.dispose) scope.dispose(); };
+        return function () {
+          alive = false;
+          if (refreshTimerRef.current) {
+            clearTimeout(refreshTimerRef.current);
+            refreshTimerRef.current = null;
+          }
+          if (un) un();
+          if (scope.dispose) scope.dispose();
+        };
       }, [scope]);
 
       var data = null;
@@ -785,7 +814,11 @@ window.__ModuleLoader__.load({
       function refresh() {
         setBusy(true); setNotice(null); setError(null);
         reloadScope(scope);
-        setTimeout(function () { setBusy(false); }, 400);
+        if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+        refreshTimerRef.current = setTimeout(function () {
+          refreshTimerRef.current = null;
+          setBusy(false);
+        }, 400);
       }
       function forget(m) {
         if (!window.confirm(t("browserForgetConfirm") + "\n" + m.content.slice(0, 60))) return;
@@ -940,6 +973,7 @@ window.__ModuleLoader__.load({
     function createDeferredScope(ns, probe) {
       var real = null;
       var local = null;
+      var realUnsub = null;
       var subs = new Set();
       function adopt() {
         if (real) return real;
@@ -947,7 +981,7 @@ window.__ModuleLoader__.load({
         try { form = probe(ns); } catch (e) { form = null; }
         if (!form) return null;
         real = form;
-        real.subscribe(function () {
+        realUnsub = real.subscribe(function () {
           subs.forEach(function (f) { try { f(); } catch (e) {} });
         });
         return real;
@@ -969,6 +1003,17 @@ window.__ModuleLoader__.load({
         load: function () {
           var target = adopt();
           if (target && typeof target.load === "function") target.load();
+        },
+        dispose: function () {
+          subs.clear();
+          if (typeof realUnsub === "function") {
+            try { realUnsub(); } catch (e) {}
+            realUnsub = null;
+          }
+          if (real && typeof real.dispose === "function") {
+            try { real.dispose(); } catch (e) {}
+          }
+          real = null;
         }
       };
     }
@@ -1090,7 +1135,8 @@ window.__ModuleLoader__.load({
         // `document.body`; the second rule is a safety net for a future plugin
         // that renders its own overlay inline instead of portaling it.
         style.textContent =
-          'body [data-slot="sidebar.footer.action"] > :not(.bt-return) { display: none !important; }\n' +
+          'body [data-slot="sidebar.footer.action"] > :not(.bt-return):not(:has(.bt-return)) { display: none !important; }\n' +
+          'body [data-slot="sidebar.footer.action"] > :has(.bt-return) { display: contents !important; }\n' +
           'body [data-slot="sidebar.footer.action"] > .bt-return { display: inline-flex !important; }\n' +
           'body [data-slot="sidebar.footer.action"] > [role="dialog"],\n' +
           'body [data-slot="sidebar.footer.action"] > [role="presentation"] { display: block !important; }\n' +
@@ -1110,8 +1156,11 @@ window.__ModuleLoader__.load({
       ctx.effect(function () {
         if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
         var disposed = false;
+        var rafId = 0;
         function sync() {
+          rafId = 0;
           if (disposed) return;
+          if (!document.querySelector("[role=\"dialog\"], [data-modal-autofocus]")) return;
           var curLabel = t("nav");
           var buttons = document.querySelectorAll("[role=\"dialog\"] nav button, [data-modal-autofocus] nav button");
           for (var b of buttons) {
@@ -1121,11 +1170,24 @@ window.__ModuleLoader__.load({
             }
           }
         }
+        function scheduleSync() {
+          if (disposed || rafId) return;
+          if (!document.querySelector("[role=\"dialog\"], [data-modal-autofocus]")) return;
+          if (typeof requestAnimationFrame === "function") {
+            rafId = requestAnimationFrame(sync);
+          } else {
+            sync();
+          }
+        }
         sync();
-        var obs = new MutationObserver(sync);
-        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+        var obs = new MutationObserver(scheduleSync);
+        obs.observe(document.body, { childList: true, subtree: true });
         return function () {
           disposed = true;
+          if (rafId && typeof cancelAnimationFrame === "function") {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
           obs.disconnect();
           document.querySelectorAll("[data-dsh-self-improved-nav]").forEach(function (e) {
             e.removeAttribute("data-dsh-self-improved-nav");
